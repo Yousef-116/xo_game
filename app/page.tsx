@@ -4,8 +4,6 @@ import { initializeApp } from "firebase/app";
 import { getDatabase, ref, set, get, update, onValue } from "firebase/database";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { useSearchParams } from 'next/navigation';
-import { Suspense } from 'react';
 
 // Firebase configuration
 const firebaseConfig = {
@@ -28,7 +26,6 @@ export default function Login() {
   const [playerTwo, setPlayerTwo] = useState("");
   const [loading, setLoading] = useState(false);
   const router = useRouter();
-  const [roomKey, setRoomKey] = useState<string | null>(null);
 
   const createOrJoinRoom = async () => {
     if (!playerOne || !playerTwo) {
@@ -58,7 +55,6 @@ export default function Login() {
       //updates[`rooms/${foundRoomKey}/Reset`] = 0;
 
       await update(ref(db), updates);
-      setRoomKey(foundRoomKey);
       waitForSecondPlayer(foundRoomKey);
     } else {
       const newRoomKey = `${playerOne}_${playerTwo}`;
@@ -72,7 +68,6 @@ export default function Login() {
         turn: playerOne,
         //status: "waiting", // Initial status
       });
-      setRoomKey(newRoomKey);
       waitForSecondPlayer(newRoomKey);
     }
   };
@@ -90,43 +85,65 @@ export default function Login() {
   };
 
   function onScreen() {
-
-    router.push(`/offline`);
-
+    const names = `playerOne=${encodeURIComponent(playerOne)}&playerTwo=${encodeURIComponent(playerTwo)}`;
+    router.push(`/offline?${names}`);
   }
 
   return (
-    <div className="container">
-      <div className="inputs">
-        <input
-          className="field"
-          type="text"
-          placeholder="Player one name ..."
-          value={playerOne}
-          onChange={(e) => setPlayerOne(e.target.value)}
-          required
-        />
-        <input
-          className="field"
-          type="text"
-          placeholder="Player two name ..."
-          value={playerTwo}
-          onChange={(e) => setPlayerTwo(e.target.value)}
-          required
-        />
-      </div>
+    <main className="container home-screen">
+      <section className="home-card">
+        <div className="brand-mark" aria-hidden="true">XO</div>
+        <p className="eyebrow">A little friendly rivalry</p>
+        <h1 className="home-title">XO <span>ARENA</span></h1>
+        <p className="home-copy">Quick to learn, hard to put down. Choose your players and make your move.</p>
+        <aside className="entry-help">
+          <strong>How to start</strong>
+          <p>Enter both names above. Choose Play online for a remote match, or Play on same screen to use those names in a local match.</p>
+        </aside>
 
-      <div className="play-btns">
-        <Suspense fallback={<div>Loading...</div>}>
-          <button className="online" onClick={createOrJoinRoom} disabled={loading}>
-            {loading ? "Waiting for player..." : "Find or Create Room"}
-          </button>
-        </Suspense>
-        <button className="onscreen" onClick={onScreen}>
-          Same Screen
-        </button>
-
-      </div>
-    </div>
+        <form
+          className="setup-form"
+          onSubmit={(event) => {
+            event.preventDefault();
+            void createOrJoinRoom();
+          }}
+        >
+          <label className="field-group">
+            <span className="field-label">Player 1 name</span>
+            <input
+              className="field"
+              type="text"
+              placeholder="Type player 1 name"
+              value={playerOne}
+              onChange={(e) => setPlayerOne(e.target.value)}
+              autoComplete="off"
+              maxLength={24}
+              required
+            />
+          </label>
+          <label className="field-group">
+            <span className="field-label">Player 2 name</span>
+            <input
+              className="field"
+              type="text"
+              placeholder="Type player 2 name"
+              value={playerTwo}
+              onChange={(e) => setPlayerTwo(e.target.value)}
+              autoComplete="off"
+              maxLength={24}
+              required
+            />
+          </label>
+          <div className="play-btns">
+            <button className="online" type="submit" disabled={loading}>
+              {loading ? "Waiting for a player..." : "Play online"}
+            </button>
+            <button className="onscreen" type="button" onClick={onScreen}>
+              Play on same screen
+            </button>
+          </div>
+        </form>
+      </section>
+    </main>
   );
 }

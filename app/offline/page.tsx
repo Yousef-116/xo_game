@@ -1,8 +1,10 @@
 "use client";
 import Cell from "../components/cell";
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import ResultRow from "../components/resultRow";
 import { Icon } from "@iconify/react/dist/iconify.js";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 
 const winningCombos = [
     [0, 1, 2],
@@ -15,7 +17,10 @@ const winningCombos = [
     [2, 4, 6],
 ];
 
-export default function Home() {
+function OfflineGame() {
+    const searchParams = useSearchParams();
+    const playerOneName = searchParams.get("playerOne")?.trim() || "Player 1";
+    const playerTwoName = searchParams.get("playerTwo")?.trim() || "Player 2";
     const [cells, setCells] = useState(["", "", "", "", "", "", "", "", ""]);
     const [go, setGo] = useState("circle");
     const [winner, setWinner] = useState(""); // Use state for winner
@@ -61,7 +66,6 @@ export default function Home() {
             setWinner("Draw!");
             setDraw(prev => prev + 1);
         }
-        console.log(winningIndices);
     }, [cells, winner]);
 
     // useEffect(() => {
@@ -76,44 +80,73 @@ export default function Home() {
     };
 
     return (
-        <div className="container">
-            <div className="message">
-                {winner !== "" ? (
-                    winner === "Draw!" ? (
-                        "Draw!"
-                    ) : (
-                        <>Player <span className={winner === "circle" ? "circle" : "cross"}>{winner}</span> wins!</>
-                    )
-                ) : ""}
+        <main className="container game-screen">
+            <header className="game-header">
+                <Link className="brand-link" href="/">
+                    <span className="brand-mark" aria-hidden="true">XO</span>
+                    <span>XO Arena</span>
+                </Link>
+                <span className="mode-tag">Same-screen match</span>
+            </header>
+            <section className="game-card" aria-label="Same-screen tic-tac-toe game">
+                <div className={`message ${winner ? (winner === "Draw!" ? "is-draw" : `is-win ${winner === "circle" ? "is-win-circle" : "is-win-cross"}`) : ""}`} aria-live="polite">
+                    <div className="status-copy">
+                        <p className="status-eyebrow">{winner ? "Round complete" : "Current turn"}</p>
+                        <p className="status-main">
+                            {winner
+                                ? winner === "Draw!"
+                                    ? "It's a draw!"
+                                    : <><span className={winner === "circle" ? "circle" : "cross"}>{winner === "circle" ? playerOneName : playerTwoName}</span> wins!</>
+                                : <><span className={go === "circle" ? "circle" : "cross"}>{go === "circle" ? playerOneName : playerTwoName}</span>'s turn</>}
+                        </p>
+                    </div>
+                    {winner && (
+                        <button className="reset-btn" onClick={reset_the_variables}>
+                            Play again
+                        </button>
+                    )}
+                </div>
+                <div className="turn-tracker" role="group" aria-label="Players">
+                    <div className={`turn-player ${!winner && go === "circle" ? "is-current" : ""}`}>
+                        <Icon icon="material-symbols:circle-outline" />
+                        <span className="turn-player-name">{playerOneName}</span>
+                    </div>
+                    <div className={`turn-player ${!winner && go === "cross" ? "is-current" : ""}`}>
+                        <Icon icon="maki:cross" />
+                        <span className="turn-player-name">{playerTwoName}</span>
+                    </div>
+                </div>
+                <div className="gameboard" role="group" aria-label="Tic-tac-toe board">
+                    {cells.map((cell, index) => (
+                        <Cell
+                            key={index}
+                            id={index}
+                            cells={cells}
+                            roomPlayerOne={"circle"}
+                            winner={winner}
+                            winningIndices={winningIndices}
+                            handleCellClick={handleCellClick}
+                        />
+                    ))}
+                </div>
+                <ResultRow
+                    player1={player1}
+                    player2={player2}
+                    draw={draw}
+                    playerOneName={playerOneName}
+                    playerTwoName={playerTwoName}
+                    currentPlayer={go}
+                    winner={winner}
+                />
+            </section>
+        </main>
+    );
+}
 
-                {winner && winner !== "" && (
-                    <button className="reset-btn" onClick={reset_the_variables}>
-                        Reset
-                    </button>
-                )}
-            </div>
-            <div className="toggle-turn">
-                <div className={`${go === "circle" ? "circle" : ""}`}><Icon className="" icon="material-symbols:circle-outline" /></div>
-                <div className={`${go === "cross" ? "cross" : ""}`}><Icon className="" icon="maki:cross" /></div>
-            </div>
-            <div className="gameboard">
-                {cells.map((cell, index) => (
-                    <Cell
-                        //key={index}
-                        id={index}
-                        go={go}
-                        //setGo={setGo}
-                        cells={cells}
-                        //setCells={setCells}
-                        roomPlayerOne={"circle"}
-
-                        winner={winner}
-                        winningIndices={winningIndices}
-                        handleCellClick={handleCellClick}
-                    />
-                ))}
-            </div>
-            <ResultRow player1={player1} player2={player2} draw={draw} ></ResultRow>
-        </div>
+export default function Home() {
+    return (
+        <Suspense fallback={<main className="container game-screen">Loading game...</main>}>
+            <OfflineGame />
+        </Suspense>
     );
 }

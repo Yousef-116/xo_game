@@ -4,6 +4,7 @@ import ResultRow from "../components/resultRow";
 import Cell from "../components/cell";
 import { getDatabase, ref, onValue, update } from "firebase/database";
 import { initializeApp } from "firebase/app";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Icon } from "@iconify/react/dist/iconify.js";
 
@@ -50,6 +51,13 @@ function GameComponent() {
 
     const [roomPlayerOne, setRoomPlayerOne] = useState("");
     const [roomPlayerTwo, setRoomPlayerTwo] = useState("");
+    const playerOneLabel = roomPlayerOne || "Player 1";
+    const playerTwoLabel = roomPlayerTwo || "Player 2";
+    const winnerIsPlayerOne = winner === roomPlayerOne || (!roomPlayerTwo && winner === "circle");
+    const winnerLabel = roomPlayerTwo
+        ? (winnerIsPlayerOne ? roomPlayerOne : roomPlayerTwo)
+        : (winnerIsPlayerOne ? "Player 1" : "Player 2");
+    const currentPlayerLabel = go === roomPlayerOne ? playerOneLabel : playerTwoLabel;
 
     useEffect(() => {
         const roomRef = ref(db, `rooms/${roomId}`);
@@ -125,33 +133,66 @@ function GameComponent() {
     };
 
     return (
-        <div className="container">
-            <div className="message">
-                {winner ? (winner === "Draw!" ? "Draw!" : <>Player <span className={winner === "circle" ? "circle" : "cross"}>{winner}</span> wins!</>) : `It's now ${go}'s turn`}
-                {winner && (
-                    <button className="reset-btn" onClick={resetVariables}>Reset</button>
-                )}
-            </div>
-            <div className="toggle-turn">
-                <div className={`${go === roomPlayerOne ? "circle" : ""}`}><Icon className="" icon="material-symbols:circle-outline" /></div>
-                <div className={`${go === roomPlayerTwo ? "cross" : ""}`}><Icon className="" icon="maki:cross" /></div>
-            </div>
-            <div className="gameboard">
-                {cells.map((cell, index) => (
-                    <Cell
-                        key={index}
-                        id={index}
-                        go={go}
-                        cells={cells}
-                        roomPlayerOne={roomPlayerOne}
-                        winner={winner}
-                        winningIndices={winningIndices}
-                        handleCellClick={handleCellClick}
-                    />
-                ))}
-            </div>
-            <ResultRow player1={player1} player2={player2} draw={draw} />
-        </div>
+        <main className="container game-screen">
+            <header className="game-header">
+                <Link className="brand-link" href="/">
+                    <span className="brand-mark" aria-hidden="true">XO</span>
+                    <span>XO Arena</span>
+                </Link>
+                <span className="mode-tag">Online match</span>
+            </header>
+            <section className="game-card" aria-label="Online tic-tac-toe game">
+                <div className={`message ${winner ? (winner === "Draw!" ? "is-draw" : `is-win ${winnerIsPlayerOne ? "is-win-circle" : "is-win-cross"}`) : ""}`} aria-live="polite">
+                    <div className="status-copy">
+                        <p className="status-eyebrow">{winner ? "Round complete" : "Current turn"}</p>
+                        <p className="status-main">
+                            {winner
+                                ? winner === "Draw!"
+                                    ? "It's a draw!"
+                                    : <><span className={winnerIsPlayerOne ? "circle" : "cross"}>{winnerLabel}</span> wins!</>
+                                : <><span className={go === roomPlayerOne ? "circle" : "cross"}>{currentPlayerLabel}</span>'s turn</>}
+                        </p>
+                    </div>
+                    {winner && (
+                        <button className="reset-btn" onClick={resetVariables}>Play again</button>
+                    )}
+                </div>
+                <div className="turn-tracker" role="group" aria-label="Players">
+                    <div className={`turn-player ${!winner && go === roomPlayerOne ? "is-current" : ""}`}>
+                        <Icon icon="material-symbols:circle-outline" />
+                        <span className="turn-player-name">{playerOneLabel}</span>
+                    </div>
+                    <div className={`turn-player ${!winner && go === roomPlayerTwo ? "is-current" : ""}`}>
+                        <Icon icon="maki:cross" />
+                        <span className="turn-player-name">{playerTwoLabel}</span>
+                    </div>
+                </div>
+                <div className="gameboard" role="group" aria-label="Tic-tac-toe board">
+                    {cells.map((cell, index) => (
+                        <Cell
+                            key={index}
+                            id={index}
+                            cells={cells}
+                            roomPlayerOne={roomPlayerOne}
+                            winner={winner}
+                            winningIndices={winningIndices}
+                            handleCellClick={handleCellClick}
+                            canPlay={go === playerOne}
+                        />
+                    ))}
+                </div>
+                <ResultRow
+                    player1={player1}
+                    player2={player2}
+                    draw={draw}
+                    playerOneName={playerOneLabel}
+                    playerTwoName={playerTwoLabel}
+                    currentPlayer={go}
+                    playerOne={roomPlayerOne}
+                    winner={winner}
+                />
+            </section>
+        </main>
     );
 }
 
