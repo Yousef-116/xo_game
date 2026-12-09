@@ -14,7 +14,7 @@
   "dependencies": {
     "@iconify/react": "^5.0.2",
     "firebase": "^10.13.2",
-    "next": "^14.2.13",
+    "next": "^14.2.35",
     "react": "^18",
     "react-dom": "^18",
     "react-firebase-hooks": "^5.1.1"
@@ -24,7 +24,7 @@
     "@types/react": "^18",
     "@types/react-dom": "^18",
     "eslint": "^8",
-    "eslint-config-next": "14.2.7",
+    "eslint-config-next": "16.1.1",
     "gh-pages": "^6.1.1",
     "typescript": "^5"
   }
