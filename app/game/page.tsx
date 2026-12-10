@@ -150,7 +150,7 @@ function GameComponent() {
                                 ? winner === "Draw!"
                                     ? "It's a draw!"
                                     : <><span className={winnerIsPlayerOne ? "circle" : "cross"}>{winnerLabel}</span> wins!</>
-                                : <><span className={go === roomPlayerOne ? "circle" : "cross"}>{currentPlayerLabel}</span>'s turn</>}
+                                : <><span className={go === roomPlayerOne ? "circle" : "cross"}>{currentPlayerLabel}</span>&apos;s turn</>}
                         </p>
                     </div>
                     {winner && (

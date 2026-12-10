@@ -97,7 +97,7 @@ function OfflineGame() {
                                 ? winner === "Draw!"
                                     ? "It's a draw!"
                                     : <><span className={winner === "circle" ? "circle" : "cross"}>{winner === "circle" ? playerOneName : playerTwoName}</span> wins!</>
-                                : <><span className={go === "circle" ? "circle" : "cross"}>{go === "circle" ? playerOneName : playerTwoName}</span>'s turn</>}
+                                : <><span className={go === "circle" ? "circle" : "cross"}>{go === "circle" ? playerOneName : playerTwoName}</span>&apos;s turn</>}
                         </p>
                     </div>
                     {winner && (
